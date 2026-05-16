@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Watchlist — {{ as_of }}</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pos: #22c55e;
+      --neg: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1rem 1.25rem 2rem;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 0.35rem;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 1rem;
+    }
+    .wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max(100%, 1100px);
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #334155;
+      color: #e2e8f0;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.55rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) td { background: rgba(15, 23, 42, 0.35); }
+    tbody tr:hover td { background: rgba(51, 65, 85, 0.45); }
+    .sym { font-family: ui-monospace, monospace; font-weight: 600; }
+    .co { max-width: 140px; color: var(--muted); font-size: 12px; line-height: 1.25; }
+    .num { text-align: right; white-space: nowrap; }
+    .heat { border-radius: 4px; padding: 2px 6px; display: inline-block; min-width: 2.5rem; text-align: right; }
+    .bar-cell { min-width: 104px; }
+    .bar-track {
+      position: relative;
+      height: 10px;
+      background: #334155;
+      border-radius: 5px;
+      margin-top: 4px;
+    }
+    .bar-mid {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      margin-left: -0.5px;
+      background: #64748b;
+      z-index: 1;
+    }
+    .bar-fill {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      border-radius: 4px;
+      min-width: 2px;
+    }
+    .bar-fill.pos {
+      left: 50%;
+      background: var(--pos);
+    }
+    .bar-fill.neg {
+      right: 50%;
+      background: var(--neg);
+    }
+    .spark-svg { display: block; }
+    .rs-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 40px;
+      width: 72px;
+    }
+    .rs-col {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 100%;
+    }
+    .rs-bar {
+      width: 100%;
+      max-width: 10px;
+      border-radius: 2px;
+      background: linear-gradient(to top, #475569, #94a3b8);
+      min-height: 2px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge.above { background: rgba(34, 197, 94, 0.25); color: #bbf7d0; }
+    .badge.below { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+    .badge.na { background: #334155; color: var(--muted); }
+    .foot td {
+      font-weight: 600;
+      background: rgba(51, 65, 85, 0.5);
+      border-top: 2px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <h1>Watchlist</h1>
+  <p class="meta">Generated {{ as_of }} · Benchmark: <strong>{{ benchmark }}</strong> · {{ rows|length }} names</p>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ticker</th>
+          <th>Company</th>
+          <th class="num">Price</th>
+          <th class="num">Mkt cap</th>
+          <th class="num">P/S</th>
+          <th class="num">P/E</th>
+          <th class="num">YTD</th>
+          <th>1Y</th>
+          <th class="num">1Y %</th>
+          <th class="num">DD 52w</th>
+          <th>RS 12w</th>
+          <th>SMA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="sym">{{ row.ticker }}</td>
+          <td class="co" title="{{ row.company }}">{{ row.company }}</td>
+          <td class="num">{{ row.price }}</td>
+          <td class="num">{{ row.market_cap }}</td>
+          <td class="num">
+            <span class="heat"{% if row.ps_bg %} style="background: {{ row.ps_bg }}"{% endif %}>{{ row.ps }}</span>
+          </td>
+          <td class="num">
+            <span class="heat"{% if row.pe_bg %} style="background: {{ row.pe_bg }}"{% endif %}>{{ row.pe }}</span>
+          </td>
+          <td class="num bar-cell">
+            {{ row.ytd_pct }}
+            <div class="bar-track">
+              <div class="bar-mid"></div>
+              {% if row.ytd is not none %}
+                {% if row.ytd >= 0 %}
+                  <div class="bar-fill pos" style="width: {{ row.ytd_bar_w }}px"></div>
+                {% else %}
+                  <div class="bar-fill neg" style="width: {{ row.ytd_bar_w }}px"></div>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            {% if row.spark_poly %}
+              <svg class="spark-svg" width="120" height="40" viewBox="-1 -1 120 40" aria-hidden="true">
+                <polyline fill="none" stroke="{{ row.spark_color }}" stroke-width="1.4"
+                  stroke-linecap="round" stroke-linejoin="round" points="{{ row.spark_poly }}"/>
+              </svg>
+            {% else %}
+              <span style="color:var(--muted)">—</span>
+            {% endif %}
+          </td>
+          <td class="num bar-cell">
+            {{ row.one_y_pct }}
+            <div class="bar-track">
+              <div class="bar-mid"></div>
+              {% if row.one_y is not none %}
+                {% if row.one_y >= 0 %}
+                  <div class="bar-fill pos" style="width: {{ row.one_y_bar_w }}px"></div>
+                {% else %}
+                  <div class="bar-fill neg" style="width: {{ row.one_y_bar_w }}px"></div>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+          <td class="num bar-cell">
+            {{ row.dd_pct }}
+            <div class="bar-track">
+              <div class="bar-mid"></div>
+              {% if row.dd_highs is not none %}
+                <div class="bar-fill neg" style="width: {{ row.dd_bar_w }}px"></div>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            <div class="rs-wrap" aria-hidden="true">
+              {% for v in row.rs_bars %}
+              <div class="rs-col">
+                <div class="rs-bar" style="height: {{ (v / 92.0 * 40) }}px"></div>
+              </div>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            {% for label, key in [('20', row.sma20), ('50', row.sma50), ('200', row.sma200)] %}
+              {% if key == 'above' %}
+                <span class="badge above">{{ label }}</span>
+              {% elif key == 'below' %}
+                <span class="badge below">{{ label }}</span>
+              {% else %}
+                <span class="badge na">{{ label }}</span>
+              {% endif %}
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot>
+        <tr class="foot">
+          <td colspan="4"></td>
+          <td class="num">avg {{ ps_avg }}</td>
+          <td class="num">avg {{ pe_avg }}</td>
+          <td colspan="6"></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</body>
+</html>
