@@ -11,6 +11,10 @@ import yfinance as yf
 
 
 def _project_root() -> Path:
+    """Repo root (directory containing pyproject.toml)."""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "pyproject.toml").is_file():
+            return parent
     return Path(__file__).resolve().parent.parent
 
 

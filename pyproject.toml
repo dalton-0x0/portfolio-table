@@ -2,7 +2,6 @@
 name = "portfolio-table"
 version = "0.1.0"
 description = "Programmatic portfolio sheet with sparklines and conditional formatting"
-readme = false
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2",
@@ -24,4 +23,6 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["portfolio_table"]
+
+[tool.hatch.build.targets.wheel.sources]
+"portfolio_table" = "src/portfolio_table"
