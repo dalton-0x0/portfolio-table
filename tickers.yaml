@@ -1,0 +1,18 @@
+# Universe for the dashboard (extend as needed).
+benchmark: SPY
+universe:
+  - NVDA
+  - MSFT
+  - AAPL
+  - META
+  - GOOGL
+  - AMZN
+  - AVGO
+  - TSM
+  - AMD
+  - NFLX
+  - COST
+  - LLY
+  - MA
+  - V
+  - UNH
